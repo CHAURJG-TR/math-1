@@ -1,0 +1,1188 @@
+<!doctype html>
+<html lang="zh-TW">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>六年級教學系統</title>
+  <script src="/_sdk/data_sdk.js"></script>
+  <script src="/_sdk/element_sdk.js"></script>
+  <style>
+    body {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Microsoft JhengHei', Arial, sans-serif;
+      height: 100%;
+      width: 100%;
+    }
+    
+    * {
+      box-sizing: border-box;
+    }
+
+    .app-wrapper {
+      width: 100%;
+      min-height: 100%;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      padding: 2rem;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 2rem;
+      padding: 2rem;
+      background: white;
+      border-radius: 20px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+    }
+
+    h1 {
+      color: #667eea;
+      margin: 0 0 0.5rem 0;
+      font-size: 2.5rem;
+    }
+
+    .welcome {
+      color: #666;
+      font-size: 1.1rem;
+    }
+
+    .subjects-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 1.5rem;
+      margin-bottom: 2rem;
+    }
+
+    .subject-card {
+      background: white;
+      border-radius: 15px;
+      padding: 2rem;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+    }
+
+    .subject-card:hover {
+      transform: translateY(-10px);
+      box-shadow: 0 15px 35px rgba(0, 0, 0, 0.2);
+    }
+
+    .subject-icon {
+      font-size: 4rem;
+      margin-bottom: 1rem;
+    }
+
+    .subject-title {
+      font-size: 1.5rem;
+      font-weight: bold;
+      color: #333;
+      margin-bottom: 0.5rem;
+    }
+
+    .subject-desc {
+      color: #666;
+      font-size: 0.9rem;
+    }
+
+    .quiz-section {
+      background: white;
+      border-radius: 15px;
+      padding: 2rem;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+      display: none;
+    }
+
+    .quiz-section.active {
+      display: block;
+    }
+
+    .quiz-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 2rem;
+      padding-bottom: 1rem;
+      border-bottom: 2px solid #f0f0f0;
+    }
+
+    .back-btn {
+      background: #667eea;
+      color: white;
+      border: none;
+      padding: 0.75rem 1.5rem;
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 1rem;
+      transition: background 0.3s ease;
+    }
+
+    .back-btn:hover {
+      background: #5568d3;
+    }
+
+    .question-box {
+      background: #f8f9ff;
+      border-radius: 15px;
+      padding: 2rem;
+      margin-bottom: 2rem;
+    }
+
+    .question-text {
+      font-size: 1.2rem;
+      color: #333;
+      margin-bottom: 1.5rem;
+      font-weight: 500;
+      line-height: 1.6;
+    }
+
+    .options {
+      display: grid;
+      gap: 1rem;
+    }
+
+    .option-btn {
+      background: white;
+      border: 2px solid #e0e0e0;
+      padding: 1rem;
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 1rem;
+      text-align: left;
+      transition: all 0.3s ease;
+    }
+
+    .option-btn:hover {
+      border-color: #667eea;
+      background: #f8f9ff;
+    }
+
+    .option-btn.selected {
+      border-color: #667eea;
+      background: #667eea;
+      color: white;
+    }
+
+    .option-btn.correct {
+      border-color: #4caf50;
+      background: #4caf50;
+      color: white;
+    }
+
+    .option-btn.incorrect {
+      border-color: #f44336;
+      background: #f44336;
+      color: white;
+    }
+
+    .submit-btn {
+      background: #764ba2;
+      color: white;
+      border: none;
+      padding: 1rem 2rem;
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 1.1rem;
+      width: 100%;
+      transition: background 0.3s ease;
+      margin-top: 1rem;
+    }
+
+    .submit-btn:hover {
+      background: #6a4292;
+    }
+
+    .submit-btn:disabled {
+      background: #ccc;
+      cursor: not-allowed;
+    }
+
+    .result-box {
+      background: #e8f5e9;
+      border: 2px solid #4caf50;
+      border-radius: 15px;
+      padding: 2rem;
+      text-align: center;
+      margin-top: 2rem;
+      display: none;
+    }
+
+    .result-box.show {
+      display: block;
+    }
+
+    .result-icon {
+      font-size: 4rem;
+      margin-bottom: 1rem;
+    }
+
+    .result-text {
+      font-size: 1.5rem;
+      font-weight: bold;
+      color: #2e7d32;
+      margin-bottom: 1rem;
+    }
+
+    .result-score {
+      font-size: 2rem;
+      color: #1b5e20;
+      margin-bottom: 1rem;
+    }
+
+    .name-input-section {
+      background: white;
+      border-radius: 15px;
+      padding: 2rem;
+      margin-bottom: 2rem;
+      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+    }
+
+    .name-input-section label {
+      display: block;
+      margin-bottom: 0.5rem;
+      color: #333;
+      font-weight: 500;
+    }
+
+    .name-input-section input {
+      width: 100%;
+      padding: 0.75rem;
+      border: 2px solid #e0e0e0;
+      border-radius: 10px;
+      font-size: 1rem;
+    }
+
+    .name-input-section input:focus {
+      outline: none;
+      border-color: #667eea;
+    }
+
+    .records-section {
+      background: white;
+      border-radius: 15px;
+      padding: 2rem;
+      margin-top: 2rem;
+      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+    }
+
+    .records-title {
+      font-size: 1.5rem;
+      font-weight: bold;
+      color: #333;
+      margin-bottom: 1.5rem;
+      text-align: center;
+    }
+
+    .records-list {
+      display: grid;
+      gap: 1rem;
+      max-height: 400px;
+      overflow-y: auto;
+    }
+
+    .record-item {
+      background: #f8f9ff;
+      padding: 1rem;
+      border-radius: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .record-info {
+      flex: 1;
+    }
+
+    .record-name {
+      font-weight: bold;
+      color: #333;
+      margin-bottom: 0.25rem;
+    }
+
+    .record-subject {
+      color: #666;
+      font-size: 0.9rem;
+    }
+
+    .record-score {
+      font-size: 1.5rem;
+      font-weight: bold;
+      color: #667eea;
+    }
+
+    .loading {
+      text-align: center;
+      padding: 2rem;
+      color: white;
+      font-size: 1.2rem;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 2rem;
+      color: #999;
+    }
+
+    .modal-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(0, 0, 0, 0.5);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+    }
+
+    .modal-content {
+      background: white;
+      padding: 2rem;
+      border-radius: 15px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+      max-width: 400px;
+      width: 90%;
+      text-align: center;
+    }
+
+    .modal-text {
+      margin-bottom: 1rem;
+      font-size: 1.1rem;
+      color: #333;
+    }
+
+    .modal-btn {
+      background: #667eea;
+      color: white;
+      border: none;
+      padding: 0.75rem 1.5rem;
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 1rem;
+      transition: background 0.3s ease;
+    }
+
+    .modal-btn:hover {
+      background: #5568d3;
+    }
+
+    .admin-content {
+      padding: 1rem 0;
+    }
+
+    .admin-stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 1.5rem;
+      margin-bottom: 2rem;
+    }
+
+    .stat-card {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      border-radius: 15px;
+      padding: 1.5rem;
+      text-align: center;
+      color: white;
+      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+    }
+
+    .stat-icon {
+      font-size: 2.5rem;
+      margin-bottom: 0.5rem;
+    }
+
+    .stat-number {
+      font-size: 2.5rem;
+      font-weight: bold;
+      margin-bottom: 0.25rem;
+    }
+
+    .stat-label {
+      font-size: 0.9rem;
+      opacity: 0.9;
+    }
+
+    .admin-table-section {
+      background: #f8f9ff;
+      border-radius: 15px;
+      padding: 1.5rem;
+    }
+
+    .filter-select {
+      padding: 0.5rem 1rem;
+      border: 2px solid #e0e0e0;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      margin-left: 0.5rem;
+      cursor: pointer;
+      background: white;
+    }
+
+    .filter-select:focus {
+      outline: none;
+      border-color: #667eea;
+    }
+
+    .admin-table-wrapper {
+      overflow-x: auto;
+      margin-top: 1rem;
+    }
+
+    .admin-table {
+      width: 100%;
+      border-collapse: collapse;
+      background: white;
+      border-radius: 10px;
+      overflow: hidden;
+    }
+
+    .admin-table thead {
+      background: #667eea;
+      color: white;
+    }
+
+    .admin-table th,
+    .admin-table td {
+      padding: 1rem;
+      text-align: left;
+      border-bottom: 1px solid #f0f0f0;
+    }
+
+    .admin-table th {
+      font-weight: 600;
+      font-size: 0.9rem;
+    }
+
+    .admin-table td {
+      color: #333;
+    }
+
+    .admin-table tbody tr:hover {
+      background: #f8f9ff;
+    }
+
+    .delete-btn {
+      background: #f44336;
+      color: white;
+      border: none;
+      padding: 0.5rem 1rem;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 0.85rem;
+      transition: background 0.3s ease;
+    }
+
+    .delete-btn:hover {
+      background: #d32f2f;
+    }
+
+    .delete-btn:disabled {
+      background: #ccc;
+      cursor: not-allowed;
+    }
+
+    .score-badge {
+      display: inline-block;
+      padding: 0.25rem 0.75rem;
+      border-radius: 20px;
+      font-weight: bold;
+      font-size: 0.9rem;
+    }
+
+    .score-excellent {
+      background: #4caf50;
+      color: white;
+    }
+
+    .score-good {
+      background: #2196f3;
+      color: white;
+    }
+
+    .score-fair {
+      background: #ff9800;
+      color: white;
+    }
+
+    .score-poor {
+      background: #f44336;
+      color: white;
+    }
+  </style>
+  <style>@view-transition { navigation: auto; }</style>
+  <script src="https://cdn.tailwindcss.com" type="text/javascript"></script>
+ </head>
+ <body>
+  <div class="app-wrapper">
+   <div class="container">
+    <header>
+     <h1 id="system-title">🎓 六年級教���系統</h1>
+     <p class="welcome" id="welcome-message">挑戰六年級進階題目，測試你的學習成果！</p>
+    </header>
+    <main>
+     <div id="home-view">
+      <div class="name-input-section"><label for="student-name">請輸入你的名字：</label> <input type="text" id="student-name" placeholder="小明">
+      </div>
+      <div class="subjects-grid">
+       <div class="subject-card" data-subject="math">
+        <div class="subject-icon">
+         🔢
+        </div>
+        <div class="subject-title">
+         數學 - 圓
+        </div>
+        <p class="subject-desc">圓周長、圓面積、半徑與直徑</p>
+       </div>
+       <div class="subject-card" data-subject="chinese">
+        <div class="subject-icon">
+         📚
+        </div>
+        <div class="subject-title">
+         國語
+        </div>
+        <p class="subject-desc">成語運用、修辭辨析</p>
+       </div>
+       <div class="subject-card" data-subject="science">
+        <div class="subject-icon">
+         🔬
+        </div>
+        <div class="subject-title">
+         自然
+        </div>
+        <p class="subject-desc">化學變化、槓桿原理、板塊運動</p>
+       </div>
+      </div>
+      <div class="records-section">
+       <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+        <h2 class="records-title" style="margin: 0;">📊 學習記錄</h2><button class="back-btn" id="admin-btn">🔧 後台管理</button>
+       </div>
+       <div id="records-list" class="records-list">
+        <div class="empty-state">
+         還沒有學習記錄，快開始挑戰吧！
+        </div>
+       </div>
+      </div>
+     </div>
+     <div id="quiz-view" class="quiz-section">
+      <div class="quiz-header"><button class="back-btn" id="back-btn">← 返回</button>
+       <h2 id="quiz-title">測驗</h2>
+      </div>
+      <div id="quiz-content"></div>
+     </div>
+     <div id="admin-view" class="quiz-section">
+      <div class="quiz-header"><button class="back-btn" id="admin-back-btn">← 返回</button>
+       <h2>🔧 後台管理</h2>
+      </div>
+      <div class="admin-content">
+       <div class="admin-stats">
+        <div class="stat-card">
+         <div class="stat-icon">
+          📝
+         </div>
+         <div class="stat-number" id="total-records">
+          0
+         </div>
+         <div class="stat-label">
+          總測驗次數
+         </div>
+        </div>
+        <div class="stat-card">
+         <div class="stat-icon">
+          👥
+         </div>
+         <div class="stat-number" id="total-students">
+          0
+         </div>
+         <div class="stat-label">
+          學生人數
+         </div>
+        </div>
+        <div class="stat-card">
+         <div class="stat-icon">
+          📊
+         </div>
+         <div class="stat-number" id="avg-score">
+          0
+         </div>
+         <div class="stat-label">
+          平均分數
+         </div>
+        </div>
+       </div>
+       <div class="admin-table-section">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+         <h3 style="margin: 0; color: #333;">詳細記錄</h3>
+         <div><select id="filter-subject" class="filter-select"> <option value="all">所有科目</option> <option value="數學">數學</option> <option value="國語">國語</option> <option value="自然">自然</option> </select> <select id="filter-student" class="filter-select"> <option value="all">所有學生</option> </select>
+         </div>
+        </div>
+        <div class="admin-table-wrapper">
+         <table class="admin-table">
+          <thead>
+           <tr>
+            <th>姓名</th>
+            <th>科目</th>
+            <th>分數</th>
+            <th>測驗時間</th>
+            <th>操作</th>
+           </tr>
+          </thead>
+          <tbody id="admin-table-body">
+           <tr>
+            <td colspan="5" class="empty-state">尚無記錄</td>
+           </tr>
+          </tbody>
+         </table>
+        </div>
+       </div>
+      </div>
+     </div>
+    </main>
+   </div>
+  </div>
+  <script>
+    const defaultConfig = {
+      system_title: '🎓 六年級教學系統',
+      welcome_message: '挑戰六年級進階題目，測試你的學習成果！',
+      background_color: '#667eea',
+      card_color: '#ffffff',
+      text_color: '#333333',
+      primary_button_color: '#667eea',
+      secondary_button_color: '#764ba2'
+    };
+
+    const quizData = {
+      math: {
+        title: '🔢 康軒六上 圓的測驗',
+        questions: [
+          {
+            question: '圓周率 π 的值大約是多少？',
+            options: ['3.14', '3.41', '2.14', '4.13'],
+            correct: 0
+          },
+          {
+            question: '一個圓的直徑是 10 公分，它的半徑是多少公分？',
+            options: ['5 公分', '10 公分', '20 公分', '2.5 公分'],
+            correct: 0
+          },
+          {
+            question: '圓的周長公式是什麼？（d 是直徑，r 是半徑）',
+            options: ['圓周長 = π × d 或 2 × π × r', '圓周長 = π × r', '圓周長 = 2 × d', '圓周長 = π × r × r'],
+            correct: 0
+          },
+          {
+            question: '一個圓的半徑是 6 公分，它的周長約是多少公分？（π ≈ 3.14）',
+            options: ['37.68 ���分', '18.84 公分', '113.04 公分', '75.36 公分'],
+            correct: 0
+          },
+          {
+            question: '圓的面積公式是什麼？（r 是半徑）',
+            options: ['圓面積 = π × r × r', '圓面積 = π × r', '圓面積 = 2 × π × r', '圓面積 = π × d'],
+            correct: 0
+          },
+          {
+            question: '一個圓的半徑是 5 公分，它的面積約是多少平方公分？（π ≈ 3.14）',
+            options: ['78.5 cm²', '31.4 cm²', '15.7 cm²', '157 cm²'],
+            correct: 0
+          },
+          {
+            question: '一個圓形花圃的直徑是 8 公尺，它的周長約是多少公尺？（π ≈ 3.14）',
+            options: ['25.12 公尺', '50.24 公尺', '12.56 公尺', '200.96 公尺'],
+            correct: 0
+          },
+          {
+            question: '一個半圓形的半徑是 4 公分，它的周長約是多少公分？（包含直徑，π ≈ 3.14）',
+            options: ['20.56 ��分', '12.56 公分', '25.12 公分', '16.56 公分'],
+            correct: 0
+          },
+          {
+            question: '一個圓形桌面的直徑是 120 公分，它的面積約是多少平方公分？（π ≈ 3.14）',
+            options: ['11304 cm²', '376.8 cm²', '22608 cm²', '5652 cm²'],
+            correct: 0
+          },
+          {
+            question: '下列哪一個圖形的周長最長？（都使用 π ≈ 3.14）',
+            options: ['半徑 10 公分的圓', '邊長 30 公分的正方形', '長 20 公分、寬 15 公分的長方形', '三邊都是 25 公分的三角形'],
+            correct: 0
+          }
+        ]
+      },
+      chinese: {
+        title: '📚 六年級國語測驗',
+        questions: [
+          {
+            question: '「鍥而不捨」的意思是？',
+            options: ['堅持不懈', '半���而廢', '猶豫不決', '急躁冒進'],
+            correct: 0
+          },
+          {
+            question: '下列哪一個詞語有錯別字？',
+            options: ['再接再厲', '精益求精', '脫穎而出', '一諾千金'],
+            correct: 0
+          },
+          {
+            question: '「他的話如同□□□□，深深打動人心」，空格中最適合填入的成語是？',
+            options: ['暮鼓晨鐘', '走馬看花', '紙上談兵', '畫蛇添足'],
+            correct: 0
+          },
+          {
+            question: '「滄海一粟」是用來形容什麼？',
+            options: ['非常渺小', '非常廣大', '非常珍貴', '非常困難'],
+            correct: 0
+          },
+          {
+            question: '下列哪一組詞語的關係與其他三組���同？',
+            options: ['春夏��冬', '東西南北', '喜怒哀樂', '筆墨紙硯'],
+            correct: 3
+          }
+        ]
+      },
+      science: {
+        title: '🔬 六年級自然測驗',
+        questions: [
+          {
+            question: '下列何者是化學變化？',
+            options: ['鐵生鏽', '冰融化', '糖溶解在水中', '玻璃破碎'],
+            correct: 0
+          },
+          {
+            question: '槓桿原理中，如果施力臂是抗力臂的 2 ���，��施力是抗力的多少？',
+            options: ['1/2', '2 倍', '相等', '1/4'],
+            correct: 0
+          },
+          {
+            question: '台灣位於哪兩個板塊的交界處？',
+            options: ['歐亞板塊和菲律賓海板塊', '太平洋板塊和印度板塊', '美洲板塊和歐亞板塊', '非洲板塊和南極板塊'],
+            correct: 0
+          },
+          {
+            question: '電路中，導體的電阻越大，���過的電流會如何？',
+            options: ['越小', '越大', '不變', '無法判斷'],
+            correct: 0
+          },
+          {
+            question: '月球環繞地球一周大約需要多少時間？',
+            options: ['約 30 天', '約 7 天', '約 60 天', '約 90 天'],
+            correct: 0
+          }
+        ]
+      }
+    };
+
+    let currentSubject = null;
+    let currentAnswers = [];
+    let allRecords = [];
+
+    const dataHandler = {
+      onDataChanged(data) {
+        allRecords = data || [];
+        renderRecords();
+      }
+    };
+
+    function showModal(message) {
+      const modal = document.createElement('div');
+      modal.className = 'modal-overlay';
+      modal.innerHTML = `
+        <div class="modal-content">
+          <p class="modal-text">${message}</p>
+          <button class="modal-btn">確定</button>
+        </div>
+      `;
+      document.body.appendChild(modal);
+      modal.querySelector('.modal-btn').addEventListener('click', () => {
+        modal.remove();
+      });
+    }
+
+    async function initApp() {
+      const initResult = await window.dataSdk.init(dataHandler);
+      if (!initResult.isOk) {
+        console.error('Failed to initialize data SDK');
+      }
+
+      if (window.elementSdk) {
+        window.elementSdk.init({
+          defaultConfig,
+          onConfigChange: async (config) => {
+            const systemTitle = config.system_title || defaultConfig.system_title;
+            const welcomeMessage = config.welcome_message || defaultConfig.welcome_message;
+            const backgroundColor = config.background_color || defaultConfig.background_color;
+            const cardColor = config.card_color || defaultConfig.card_color;
+            const textColor = config.text_color || defaultConfig.text_color;
+            const primaryButtonColor = config.primary_button_color || defaultConfig.primary_button_color;
+            const secondaryButtonColor = config.secondary_button_color || defaultConfig.secondary_button_color;
+
+            document.getElementById('system-title').textContent = systemTitle;
+            document.getElementById('welcome-message').textContent = welcomeMessage;
+            document.querySelector('.app-wrapper').style.background = `linear-gradient(135deg, ${backgroundColor} 0%, ${secondaryButtonColor} 100%)`;
+            
+            const h1Element = document.querySelector('h1');
+            h1Element.style.color = primaryButtonColor;
+            
+            document.querySelectorAll('.subject-card').forEach(card => {
+              card.style.background = cardColor;
+            });
+            
+            document.querySelectorAll('.back-btn').forEach(btn => {
+              btn.style.background = primaryButtonColor;
+            });
+            
+            document.querySelectorAll('.submit-btn').forEach(btn => {
+              btn.style.background = secondaryButtonColor;
+            });
+          },
+          mapToCapabilities: (config) => ({
+            recolorables: [
+              {
+                get: () => config.background_color || defaultConfig.background_color,
+                set: (value) => {
+                  if (window.elementSdk) {
+                    window.elementSdk.setConfig({ background_color: value });
+                  }
+                }
+              },
+              {
+                get: () => config.card_color || defaultConfig.card_color,
+                set: (value) => {
+                  if (window.elementSdk) {
+                    window.elementSdk.setConfig({ card_color: value });
+                  }
+                }
+              },
+              {
+                get: () => config.text_color || defaultConfig.text_color,
+                set: (value) => {
+                  if (window.elementSdk) {
+                    window.elementSdk.setConfig({ text_color: value });
+                  }
+                }
+              },
+              {
+                get: () => config.primary_button_color || defaultConfig.primary_button_color,
+                set: (value) => {
+                  if (window.elementSdk) {
+                    window.elementSdk.setConfig({ primary_button_color: value });
+                  }
+                }
+              },
+              {
+                get: () => config.secondary_button_color || defaultConfig.secondary_button_color,
+                set: (value) => {
+                  if (window.elementSdk) {
+                    window.elementSdk.setConfig({ secondary_button_color: value });
+                  }
+                }
+              }
+            ],
+            borderables: [],
+            fontEditable: undefined,
+            fontSizeable: undefined
+          }),
+          mapToEditPanelValues: (config) => new Map([
+            ['system_title', config.system_title || defaultConfig.system_title],
+            ['welcome_message', config.welcome_message || defaultConfig.welcome_message]
+          ])
+        });
+      }
+
+      setupEventListeners();
+    }
+
+    function setupEventListeners() {
+      document.querySelectorAll('.subject-card').forEach(card => {
+        card.addEventListener('click', () => {
+          const subject = card.dataset.subject;
+          startQuiz(subject);
+        });
+      });
+
+      document.getElementById('back-btn').addEventListener('click', () => {
+        showHome();
+      });
+
+      document.getElementById('admin-btn').addEventListener('click', () => {
+        showAdmin();
+      });
+
+      document.getElementById('admin-back-btn').addEventListener('click', () => {
+        showHome();
+      });
+
+      document.getElementById('filter-subject').addEventListener('change', () => {
+        renderAdminTable();
+      });
+
+      document.getElementById('filter-student').addEventListener('change', () => {
+        renderAdminTable();
+      });
+    }
+
+    function startQuiz(subject) {
+      currentSubject = subject;
+      currentAnswers = new Array(quizData[subject].questions.length).fill(-1);
+      
+      document.getElementById('home-view').style.display = 'none';
+      document.getElementById('quiz-view').classList.add('active');
+      document.getElementById('quiz-title').textContent = quizData[subject].title;
+      
+      renderQuiz();
+    }
+
+    function renderQuiz() {
+      const quiz = quizData[currentSubject];
+      const content = document.getElementById('quiz-content');
+      
+      let html = '';
+      quiz.questions.forEach((q, qIndex) => {
+        html += `
+          <div class="question-box">
+            <div class="question-text">問題 ${qIndex + 1}：${q.question}</div>
+            <div class="options">
+              ${q.options.map((opt, oIndex) => `
+                <button class="option-btn" data-question="${qIndex}" data-option="${oIndex}">
+                  ${opt}
+                </button>
+              `).join('')}
+            </div>
+          </div>
+        `;
+      });
+      
+      html += '<button class="submit-btn" id="submit-quiz">提交答案</button>';
+      html += '<div class="result-box" id="result-box"></div>';
+      
+      content.innerHTML = html;
+      
+      document.querySelectorAll('.option-btn').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          const qIndex = parseInt(e.target.dataset.question);
+          const oIndex = parseInt(e.target.dataset.option);
+          
+          document.querySelectorAll(`.option-btn[data-question="${qIndex}"]`).forEach(b => {
+            b.classList.remove('selected');
+          });
+          e.target.classList.add('selected');
+          currentAnswers[qIndex] = oIndex;
+        });
+      });
+      
+      document.getElementById('submit-quiz').addEventListener('click', submitQuiz);
+    }
+
+    async function submitQuiz() {
+      const studentName = document.getElementById('student-name').value.trim();
+      if (!studentName) {
+        showModal('請先輸入你的名字！');
+        return;
+      }
+      
+      if (currentAnswers.includes(-1)) {
+        showModal('請回答����問題！');
+        return;
+      }
+
+      const submitBtn = document.getElementById('submit-quiz');
+      submitBtn.disabled = true;
+      submitBtn.textContent = '批改中...';
+      
+      const quiz = quizData[currentSubject];
+      let score = 0;
+      
+      quiz.questions.forEach((q, qIndex) => {
+        const userAnswer = currentAnswers[qIndex];
+        const optionBtns = document.querySelectorAll(`.option-btn[data-question="${qIndex}"]`);
+        
+        optionBtns.forEach((btn, oIndex) => {
+          btn.style.pointerEvents = 'none';
+          if (oIndex === q.correct) {
+            btn.classList.add('correct');
+          } else if (oIndex === userAnswer && userAnswer !== q.correct) {
+            btn.classList.add('incorrect');
+          }
+        });
+        
+        if (userAnswer === q.correct) {
+          score++;
+        }
+      });
+      
+      const percentage = Math.round((score / quiz.questions.length) * 100);
+      
+      const resultBox = document.getElementById('result-box');
+      resultBox.innerHTML = `
+        <div class="result-icon">${percentage >= 60 ? '🎉' : '💪'}</div>
+        <div class="result-text">${percentage >= 60 ? '太棒了！' : '繼續努力！'}</div>
+        <div class="result-score">${score} / ${quiz.questions.length} 題正確</div>
+        <p>得分：${percentage} 分</p>
+      `;
+      resultBox.classList.add('show');
+
+      if (allRecords.length >= 999) {
+        showModal('已達到最多 999 筆記錄的上限！無法儲存新的學習記錄，請先刪除一些舊記錄。');
+        return;
+      }
+      
+      const subjectNames = {
+        math: '數學',
+        chinese: '國語',
+        science: '自然'
+      };
+      
+      const createResult = await window.dataSdk.create({
+        student_name: studentName,
+        subject: subjectNames[currentSubject],
+        score: percentage,
+        completed_at: new Date().toISOString()
+      });
+      
+      if (!createResult.isOk) {
+        console.error('Failed to save record');
+      }
+    }
+
+    function renderRecords() {
+      const recordsList = document.getElementById('records-list');
+      
+      if (allRecords.length === 0) {
+        recordsList.innerHTML = '<div class="empty-state">還沒有學習記錄，快開始挑戰吧！</div>';
+        return;
+      }
+      
+      const sortedRecords = [...allRecords].sort((a, b) => 
+        new Date(b.completed_at) - new Date(a.completed_at)
+      );
+      
+      recordsList.innerHTML = sortedRecords.map(record => `
+        <div class="record-item">
+          <div class="record-info">
+            <div class="record-name">${record.student_name}</div>
+            <div class="record-subject">${record.subject} - ${new Date(record.completed_at).toLocaleDateString('zh-TW')}</div>
+          </div>
+          <div class="record-score">${record.score}分</div>
+        </div>
+      `).join('');
+    }
+
+    function showHome() {
+      document.getElementById('home-view').style.display = 'block';
+      document.getElementById('quiz-view').classList.remove('active');
+      document.getElementById('admin-view').classList.remove('active');
+      currentSubject = null;
+      currentAnswers = [];
+    }
+
+    function showAdmin() {
+      document.getElementById('home-view').style.display = 'none';
+      document.getElementById('quiz-view').classList.remove('active');
+      document.getElementById('admin-view').classList.add('active');
+      updateAdminStats();
+      updateStudentFilter();
+      renderAdminTable();
+    }
+
+    function updateAdminStats() {
+      const totalRecords = allRecords.length;
+      const uniqueStudents = new Set(allRecords.map(r => r.student_name)).size;
+      const avgScore = totalRecords > 0 
+        ? Math.round(allRecords.reduce((sum, r) => sum + r.score, 0) / totalRecords)
+        : 0;
+
+      document.getElementById('total-records').textContent = totalRecords;
+      document.getElementById('total-students').textContent = uniqueStudents;
+      document.getElementById('avg-score').textContent = avgScore + '分';
+    }
+
+    function updateStudentFilter() {
+      const uniqueStudents = [...new Set(allRecords.map(r => r.student_name))].sort();
+      const filterSelect = document.getElementById('filter-student');
+      
+      filterSelect.innerHTML = '<option value="all">所有學生</option>';
+      uniqueStudents.forEach(student => {
+        const option = document.createElement('option');
+        option.value = student;
+        option.textContent = student;
+        filterSelect.appendChild(option);
+      });
+    }
+
+    function getScoreBadgeClass(score) {
+      if (score >= 90) return 'score-excellent';
+      if (score >= 75) return 'score-good';
+      if (score >= 60) return 'score-fair';
+      return 'score-poor';
+    }
+
+    function renderAdminTable() {
+      const filterSubject = document.getElementById('filter-subject').value;
+      const filterStudent = document.getElementById('filter-student').value;
+      
+      let filteredRecords = [...allRecords];
+      
+      if (filterSubject !== 'all') {
+        filteredRecords = filteredRecords.filter(r => r.subject === filterSubject);
+      }
+      
+      if (filterStudent !== 'all') {
+        filteredRecords = filteredRecords.filter(r => r.student_name === filterStudent);
+      }
+      
+      const sortedRecords = filteredRecords.sort((a, b) => 
+        new Date(b.completed_at) - new Date(a.completed_at)
+      );
+      
+      const tbody = document.getElementById('admin-table-body');
+      
+      if (sortedRecords.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="5" class="empty-state">找不到符合條件的記錄</td></tr>';
+        return;
+      }
+      
+      tbody.innerHTML = sortedRecords.map(record => `
+        <tr>
+          <td>${record.student_name}</td>
+          <td>${record.subject}</td>
+          <td><span class="score-badge ${getScoreBadgeClass(record.score)}">${record.score}分</span></td>
+          <td>${new Date(record.completed_at).toLocaleString('zh-TW', {
+            year: 'numeric',
+            month: '2-digit',
+            day: '2-digit',
+            hour: '2-digit',
+            minute: '2-digit'
+          })}</td>
+          <td><button class="delete-btn" data-id="${record.__backendId}">刪除</button></td>
+        </tr>
+      `).join('');
+      
+      tbody.querySelectorAll('.delete-btn').forEach(btn => {
+        btn.addEventListener('click', async (e) => {
+          const button = e.target;
+          const recordId = button.dataset.id;
+          const record = allRecords.find(r => r.__backendId === recordId);
+          
+          if (!record) return;
+          
+          button.disabled = true;
+          button.textContent = '刪除中...';
+          
+          const deleteResult = await window.dataSdk.delete(record);
+          
+          if (!deleteResult.isOk) {
+            showModal('刪除失敗，請稍後再試');
+            button.disabled = false;
+            button.textContent = '刪除';
+          }
+        });
+      });
+    }
+
+    initApp();
+  </script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9a3f0653e2064a12',t:'MTc2NDA1MTQ2NC4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
